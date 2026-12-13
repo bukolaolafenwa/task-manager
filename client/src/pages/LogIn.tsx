@@ -9,6 +9,7 @@ import illustration from "../assets/illustration.svg";
 import logo from "../assets/logo.svg";
 import { loginUser } from "../services/authService";
 import { Eye, EyeOff } from "lucide-react";
+import axios from "axios";
 
 
 const Login = () => {
@@ -131,11 +132,10 @@ if (!isValid) {
       );
 
       navigate("/tasks");
-    } catch (error: any) {
-
-  const message =
-    error.response?.data?.message ||
-    "Incorrect password";
+   } catch (error: unknown) {
+  const message = axios.isAxiosError<{ message?: string }>(error)
+    ? error.response?.data?.message || "Unable to login"
+    : "Something went wrong. Please try again.";
 
   setErrors({
     email: "",
@@ -143,9 +143,7 @@ if (!isValid) {
   });
 
 } finally {
-
   setLoading(false);
-
 }
 
   };

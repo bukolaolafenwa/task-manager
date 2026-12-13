@@ -75,7 +75,9 @@ export const createTask = async (
 
 export const updateTask = async (
   id: string,
-  taskData: any
+  taskData: Partial<CreateTaskData> & {
+    completed?: boolean;
+  }
 ) => {
   const response = await axios.put(
     `${API_URL}/${id}`,
@@ -120,4 +122,29 @@ export const restoreTask =
       );
 
     return response.data;
+};
+
+// export const emptyTrash = async () => {
+//   const response =
+//     await axios.delete(
+//       `${API_URL}/trash/empty`,
+//       getAuthConfig()
+//     );
+
+//   return response.data;
+// };
+
+export const emptyTrash = async () => {
+  const token = localStorage.getItem("token");
+
+  console.log("DELETE URL:", `${API_URL}/trash/empty`);
+
+  return axios.delete(
+    `${API_URL}/trash/empty`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 };
