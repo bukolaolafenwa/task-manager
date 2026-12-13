@@ -6,6 +6,7 @@ import { updateProfile } from "../services/authService";
 import { uploadImageToCloudinary } from "../services/cloudinaryService";
 import { updateProfileImage} from "../services/authService";
 import avatar from "../assets/avatar.svg";
+import axios from "axios";
 
 
 const EditProfile = () => {
@@ -248,10 +249,11 @@ setFormData(prev => ({
 
   navigate("/profile");
 
-  } catch (error: any) {
+ } catch (error: unknown) {
 
-  const message =
-    error.response?.data?.message;
+  const message = axios.isAxiosError<{ message?: string }>(error)
+    ? error.response?.data?.message
+    : "Failed to update profile";
 
   if (
     message ===

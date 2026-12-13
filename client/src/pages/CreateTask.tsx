@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import TaskForm from "../components/TaskForm";
 import Navbar from "../components/Navbar";
 import Vector from "../assets/Vector.svg";
+import axios from "axios";
 
 const CreateTask = () => {
   const navigate = useNavigate();
@@ -24,6 +25,8 @@ const CreateTask = () => {
 
   const [loading, setLoading] =
   useState(false);
+
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async () => {
     console.log("Submit clicked");
@@ -61,32 +64,39 @@ const CreateTask = () => {
     if (!isValid) return;
 
 
-   try {
+try {
   setLoading(true);
+  setErrorMessage("");
 
-  console.log(formData);
+  const response = await createTask(formData);
 
-  await createTask(formData);
-
-  console.log("Task created successfully");
-
-  navigate("/tasks");
-
-  setFormData({
-    title: "",
-    description: "",
-    tags: [],
-    dueDate: "",
-  });
+  if (response.success) {
+    navigate("/tasks");
+  } else {
+    setErrorMessage(
+      response.message || "Failed to create task"
+    );
+  }
 } catch (error) {
-  console.error(
-    "Create task error:",
-    error
-  );
+  if (axios.isAxiosError(error)) {
+    if (error.response?.status === 401) {
+      setErrorMessage(
+        "Your session has expired. Please log in again."
+      );
+    } else {
+      setErrorMessage(
+        error.response?.data?.message ||
+          "Unable to create task. Please try again."
+      );
+    }
+  } else {
+    setErrorMessage("Something went wrong.");
+  }
 } finally {
   setLoading(false);
 }
 };
+
   return (
     <section className="w-full min-h-screen mx-auto bg-[#faf9fc] md:flex md:flex-col md:gap-20">
       <Navbar />
@@ -142,6 +152,15 @@ const CreateTask = () => {
              loading={loading}
             buttonText="Done"
           />
+
+            {errorMessage && (
+      <p
+    role="alert"
+    className="text-red-500 text-center mt-4"
+      >
+    {errorMessage}
+     </p>
+)}
 
           {(errors.title ||
             errors.description ||

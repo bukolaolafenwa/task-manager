@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import avatar from "../assets/avatar.svg"
 import { Link } from "react-router-dom";
 import { getTasks } from "../services/taskService";
+import type { Task } from "../types/task";
 
 
 const Profile = () => {
@@ -52,23 +53,17 @@ const Profile = () => {
 
 console.log("Tasks:", response);
 
-const tasks =
-  response.data;
+const tasks: Task[] = response.data;
 
-const total =
-  tasks.length;
+const total = tasks.length;
 
-const completed =
-  tasks.filter(
-    (task: any) =>
-      task.completed
-  ).length;
+const completed = tasks.filter(
+  (task) => task.completed
+).length;
 
-const pending =
-  tasks.filter(
-    (task: any) =>
-      !task.completed
-  ).length;
+const pending = tasks.filter(
+  (task) => !task.completed
+).length;
 
         setStats({
           total,
